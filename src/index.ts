@@ -27,6 +27,9 @@ export default {
                 }
             })
         }
+        const cache = caches.default;
+        const cached = await cache.match(request);
+        if (cached) return cached;
         const url = new URL(request.url);
         /*
         if the url is 'https://r2.weirdgloop.org/imgs/wowee.png'
@@ -34,7 +37,12 @@ export default {
         .slice(1) is 'imgs/wowee.png'
         */
         function not_found() {
-            return new Response('Bucket/Object not found', { status: 404 });
+            const resp = new Response('Bucket/Object not found', {
+                status: 404,
+                headers: { 'cache-control': 'public, max-age=3600' }
+            });
+            ctx.waitUntil(cache.put(request, resp.clone()));
+            return resp;
         }
         function fbytes(bytes: number): string {
             let suf = 'B', b = bytes;
@@ -117,6 +125,9 @@ export default {
         const headers = new Headers();
         obj.writeHttpMetadata(headers);
         headers.set('etag', obj.httpEtag);
-        return new Response(obj.body, { headers });
+        headers.set('cache-control', 'public, max-age=86400');
+        const resp = new Response(obj.body, { headers });
+        ctx.waitUntil(cache.put(request, resp.clone()));
+        return resp;
     }
 };
