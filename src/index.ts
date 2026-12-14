@@ -85,11 +85,18 @@ export default {
             return filtered_imgs;
         }
         let obj;
-        if (url.pathname.slice(1, 6) === 'imgur') {
+        if (url.pathname.slice(1, 6) === 'imgur' || url.hostname === 'imgur.weirdgloop.org') {
             if (env.IMGUR_BACKUP === null) {
                 return not_found()
             }
-            let imgs = await get_imgur_stuff(url.pathname.slice(7))
+            let imgs: R2Object[], pref: string;
+            if (url.pathname.slice(1, 6) === 'imgur') {
+                imgs = await get_imgur_stuff(url.pathname.slice(7));
+                pref = '/imgur/';
+            } else {
+                imgs = await get_imgur_stuff(url.pathname.slice(1));
+                pref = '/';
+            }
             if (imgs.length === 0) {
                 return not_found()
             } else if (imgs.length === 1) {
@@ -97,7 +104,7 @@ export default {
             } else {
                 let entries = []
                 for (let obj_info of imgs) {
-                    let k = '/imgur/' + obj_info.key.slice(7);
+                    let k = pref + obj_info.key.slice(7);
                     entries.push(`<li><a class="img-link" href="${k}">${k}</a> - <span class="img-size">${fbytes(obj_info.size)}</span></li>`);
                 }
                 let html = `<!DOCTYPE html>

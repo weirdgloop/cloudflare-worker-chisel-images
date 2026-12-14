@@ -5,7 +5,10 @@ account_id = "70307c193122a50d5b62eed4a0b7cb84"
 tsconfig = "./tsconfig.json"
 
 workers_dev = false
-route = "https://r2.weirdgloop.org/*"
+routes = [
+  "https://r2.weirdgloop.org/*",
+  "https://imgur.weirdgloop.org/*",
+]
 
 r2_buckets  = [
   { binding = "CHISEL_IMAGES", bucket_name = "chisel-images", preview_bucket_name =  "" },
